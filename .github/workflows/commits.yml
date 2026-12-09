@@ -28,6 +28,9 @@ jobs:
       - name: Check changelog generator
         run: python3 .github/scripts/test_changelog.py
 
+      - name: Check source version updater
+        run: python3 .github/scripts/test_update_source_version.py
+
       - name: Generate development notes
         run: |
           mkdir -p .release

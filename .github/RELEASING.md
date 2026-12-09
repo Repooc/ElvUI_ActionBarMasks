@@ -1,6 +1,14 @@
 # Build and release setup
 
-Both workflows generate `.release/CHANGELOG.md` before packaging. The generated file is ignored by Git; it is supplied to BigWigs Packager as a manual changelog and saved with the build artifacts. No bot commit is created. GitHub Releases retains published release notes.
+Both workflows generate `.release/CHANGELOG.md` before packaging. The generated file is ignored by Git; it is supplied to BigWigs Packager as a manual changelog and saved with the build artifacts. Release notes do not create a bot commit. GitHub Releases retains published release notes.
+
+## Source version fallback
+
+After packaging succeeds, a separate job checks out current `main` and updates only `X-PreviousVersion` in `ElvUI_ActionBarMasks/ElvUI_ActionBarMasks.toc` for an eligible stable release. A tag such as `v1.7.0` makes unpackaged checkouts display `1.7.0-git`. Packaged builds keep their full packager-generated version.
+
+The updater accepts stable numeric tags with an optional `v` prefix. It skips prereleases, stale releases, and releases unrelated to the latest stable release reachable from `main`. It uses Git history rather than numeric version sorting. Repeated runs do not create another commit when the fallback already matches.
+
+The source-version job runs after successful packaging even if a later announcement fails. It commits only the TOC as `chore(internal): update source fallback to TAG`, then pushes normally to `main` using `GITHUB_TOKEN`. That token does not trigger another push workflow. Main branch rules must allow the bot's push; a rejected or non-fast-forward push fails the job without rewriting branch history.
 
 ## Commit subjects
 
@@ -50,3 +58,5 @@ Addon support links to https://discord.com/channels/1162274244487561216/12592942
 Run `python .github/scripts/test_changelog.py` for isolated Git history tests. Run `python .github/scripts/changelog.py --output .release/CHANGELOG.md` (create `.release` first) to preview development notes without packaging, uploading, or sending Discord messages. Workflows and uploads still require an actual Actions run after secrets are configured.
 
 Run `python .github/scripts/test_announce_release.py` for embed and mocked send/publish tests. To inspect the JSON payload without a token or network calls, set `GITHUB_REF_NAME` and `GITHUB_REPOSITORY`, then run `python .github/scripts/announce_release.py --dry-run --changelog PATH_TO_CHANGELOG`.
+
+Run `python .github/scripts/test_update_source_version.py` for isolated Git-history tests of stable fallback updates, stale jobs, branch reachability, prereleases, and TOC preservation. The release workflow runs the updater with `python .github/scripts/update_source_version.py --tag TAG`; the script edits the local TOC when eligible but does not commit or push by itself.
