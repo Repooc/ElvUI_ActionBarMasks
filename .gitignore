@@ -10,3 +10,5 @@ __pycache__/
 Thumbs.db
 [Dd]esktop.ini
 .DS_Store
+
+/ProjectFiles/
