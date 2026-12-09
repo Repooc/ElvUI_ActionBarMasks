@@ -9,3 +9,12 @@ manual-changelog:
 move-folders:
     ElvUI_ActionBarMasks/ElvUI_ActionBarMasks: ElvUI_ActionBarMasks
 enable-toc-creation: yes
+
+ignore:
+  - .github
+  - .gitignore
+  - .vscode
+  - README.md
+  - CHANGELOG.md
+  - tests
+  - .release
