@@ -151,6 +151,58 @@ local function GetOptions()
 	end
 end
 
+local defaultGlows = { '_PixelGlow', '_ButtonGlow', '_AutoCastGlow', '_ProcGlow' }
+
+function ABM:UpdateProc(button)
+	if not button or not button.procFrame then return end
+
+	local db = E.db.abm.global
+	local square = db.general.shape == 'square'
+	local proc = button.procFrame
+
+	for _, key in ipairs(defaultGlows) do
+		local glow = button[key]
+		if glow then
+			if not square then
+				glow:Hide()
+			elseif button.procActive then
+				glow:Show()
+				if key == '_PixelGlow' or key == '_AutoCastGlow' then
+					glow:ClearAllPoints()
+					glow:Point('TOPLEFT', button, 'TOPLEFT', 5, -5)
+					glow:Point('BOTTOMRIGHT', button, 'BOTTOMRIGHT', -5, 5)
+				end
+			end
+		end
+	end
+
+	if button:GetParent() == _G.ElvUI_BarPet then
+		local name = button:GetName()
+		local shine = button.AutoCastShine or (name and _G[name..'Shine'])
+		local autoCast = button.AutoCastOverlay or button.AutoCastable
+		if shine then shine:SetAlpha(square and 1 or 0) end
+		if autoCast then autoCast:SetAlpha(square and 1 or 0) end
+	end
+
+	if not square and db.proc.enable and button.procActive then
+		proc:Show()
+		if db.proc.spin then
+			if not proc.spinner:IsPlaying() then proc.spinner:Play(db.proc.reverse) end
+		else
+			proc.spinner:Stop()
+		end
+		if db.proc.pulse then
+			if not proc.pulse:IsPlaying() then proc.pulse:Play() end
+		else
+			proc.pulse:Stop()
+		end
+	else
+		proc:Hide()
+		proc.spinner:Stop()
+		proc.pulse:Stop()
+	end
+end
+
 function ABM:UpdateButton(button)
 	if not button or not button.rabHooked then return end
 
@@ -199,50 +251,8 @@ function ABM:UpdateButton(button)
 		if button.procFrame.rotate then
 			button.procFrame.rotate:SetDuration(db.proc.speed)
 		end
-		if button.procFrame.pulse then
-			if db.proc.enable and db.proc.pulse and not button.procFrame.pulse:IsPlaying() then
-				button.procFrame.pulse:Play()
-			elseif not db.proc.enable or button.procFrame.pulse:IsPlaying() and not db.proc.pulse then
-				button.procFrame.pulse:Stop()
-			end
-		end
-		if button.procFrame.spinner then
-			if db.proc.enable and db.proc.spin and not button.procFrame.spinner:IsPlaying() then
-				button.procFrame.spinner:Play(db.proc.reverse)
-			elseif not db.proc.enable or button.procFrame.spinner:IsPlaying() and not db.proc.spin then
-				button.procFrame.spinner:Stop()
-			end
-		end
-		if shape == 'square' then
-			button.procFrame:Hide()
-			button.procFrame.spinner:Stop()
-			button.procFrame.pulse:Stop()
-		elseif db.proc.enable and button.procActive then
-			button.procFrame:Show()
-		elseif not db.proc.enable or not button.procActive then
-			button.procFrame:Hide()
-		end
 	end
-	if name and button:GetParent() == _G.ElvUI_BarPet and _G[name..'Shine'] then
-		_G[name..'Shine']:SetAlpha(shape == 'square' and 1 or 0)
-	end
-
-	if shape ~= 'square' then
-		if button._PixelGlow then button._PixelGlow:Hide() end
-		if button._ButtonGlow then button._ButtonGlow:Hide() end
-		if button._AutoCastGlow then button._AutoCastGlow:Hide() end
-	else
-		if button.procActive then
-			if button._PixelGlow then
-				button._PixelGlow:ClearAllPoints()
-				button._PixelGlow:Point('TOPLEFT', button, 'TOPLEFT', 5, -5)
-				button._PixelGlow:Point('BOTTOMRIGHT', button, 'BOTTOMRIGHT', -5, 5)
-				button._PixelGlow:Show()
-			end
-			if button._ButtonGlow then button._ButtonGlow:Show() end
-			if button._AutoCastGlow then button._AutoCastGlow:Show() end
-		end
-	end
+	ABM:UpdateProc(button)
 
 	if button.icon and button:GetParent() == _G.ElvUI_StanceBar then
 		local left, right, top, bottom = unpack({-0.05, 1.05, -0.1, 1.1})
@@ -415,58 +425,21 @@ function ABM:StyleButton(_, button)
 	ABM:UpdateButton(button)
 end
 
-local function ControlProc(button, autoCastEnabled)
-	if not button or (button and not button.procFrame) then return end
-	local db = E.db.abm.global
-	button.procActive = autoCastEnabled
-
-	if button._PixelGlow and button._PixelGlow:IsShown() then
-		if db.general.shape == 'square' then
-			button._PixelGlow:ClearAllPoints()
-			button._PixelGlow:Point('TOPLEFT', button, 'TOPLEFT', 5, -5)
-			button._PixelGlow:Point('BOTTOMRIGHT', button, 'BOTTOMRIGHT', -5, 5)
-		else
-			button._PixelGlow:Hide()
-		end
-	end
-
-	if button._ButtonGlow and button._ButtonGlow:IsShown() then
-		if db.general.shape ~= 'square' then
-			button._ButtonGlow:Hide()
-		end
-	end
-
-	if button._AutoCastGlow and button._AutoCastGlow:IsShown() then
-		if db.general.shape == 'square' then
-			button._AutoCastGlow:ClearAllPoints()
-			button._AutoCastGlow:Point('TOPLEFT', button.procFrame, 'TOPLEFT', 5, -5)
-			button._AutoCastGlow:Point('BOTTOMRIGHT', button.procFrame, 'BOTTOMRIGHT', -5, 5)
-		else
-			button._AutoCastGlow:Hide()
-		end
-	end
-
-	if db.proc.enable and db.general.shape ~= 'square' and button.procActive then
-		button.procFrame:Show()
-		if db.proc.spin then
-			button.procFrame.spinner:Play(db.proc.reverse)
-		end
-		if db.proc.pulse then
-			button.procFrame.pulse:Play()
-		end
-	else
-		button.procFrame:Hide()
-		button.procFrame.spinner:Stop()
-		button.procFrame.pulse:Stop()
-	end
+local function ControlProc(button, active)
+	if not button or not button.procFrame then return end
+	button.procActive = active
+	ABM:UpdateProc(button)
 end
 
-function ABM:UpdatePet(event, unit)
-	if (event == 'UNIT_FLAGS' or event == 'UNIT_PET') and unit ~= 'pet' then return end
-	for i = 1, ACTION_SLOTS, 1 do
+function ABM:UpdatePet(_, event, unit)
+	if (event == 'UNIT_FLAGS' and unit ~= 'pet') or (event == 'UNIT_PET' and unit ~= 'player') then return end
+
+	for i = 1, ACTION_SLOTS do
 		local button = _G['PetActionButton'..i]
-		local _, _, _, _, _, autoCastEnabled = GetPetActionInfo(i)
-		ControlProc(button, autoCastEnabled)
+		if button and button.procFrame then
+			local _, _, _, _, _, autoCastEnabled = GetPetActionInfo(i)
+			ControlProc(button, autoCastEnabled)
+		end
 	end
 end
 
@@ -501,6 +474,7 @@ function ABM:Initialize()
 	ABM:SecureHook(LCG, 'HideOverlayGlow', function(button) ControlProc(button, false) end)
 
 	ABM:SecureHook(AB, 'UpdatePet')
+	ABM:UpdatePet(AB) -- Restore autocast indicators that were active before initialization.
 end
 
 E.Libs.EP:HookInitialize(ABM, ABM.Initialize)
