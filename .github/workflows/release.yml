@@ -3,51 +3,65 @@ name: Release
 on:
   push:
     tags:
-      - '*'
-    paths-ignore:
-      - '.github/**'
+      - '[0-9]*'
+      - 'v[0-9]*'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
 
 jobs:
   release:
-    runs-on: ubuntu-22.04
+    runs-on: ubuntu-24.04
     env:
-      CF_API_KEY: ${{ secrets.CF_API_KEY }}
-      CF_URL: https://www.curseforge.com/wow/addons/actionbar-masks-elvui-plugin
+      CF_API_TOKEN: ${{ secrets.CF_API_TOKEN || secrets.CF_API_KEY }}
       WAGO_API_TOKEN: ${{ secrets.WAGO_API_TOKEN }}
-      WAGO_URL: https://addons.wago.io/addons/elvui-actionbarmasks
-      DISCORD_NEWS_CHANNEL_ID: "1164433316976537620"
-      RR_AUTHOR_SUPPORT_INFO_NAME: "general-info"
-      RR_AUTHOR_SUPPORT_INFO_URL: "https://discord.com/channels/1162274244487561216/1171940634672767128"
-      RR_ADDON_CHANNEL_NAME: "actionbar-masks"
-      RR_ADDON_CHANNEL_URL: "https://discord.com/channels/1162274244487561216/1259294228563890217"
+      GH_API_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      DEPLOY_REPOOC_ORG: ${{ secrets.DEPLOY_REPOOC_ORG }}
+      ANNOUNCER_BOT_TOKEN: ${{ secrets.ANNOUNCER_BOT_TOKEN }}
+      DISCORD_NEWS_CHANNEL_ID: '1164433316976537620'
+      # Repository variable: embed (default) or v2. Applies to future announcements.
+      DISCORD_RELEASE_FORMAT: ${{ vars.DISCORD_RELEASE_FORMAT || 'embed' }}
     steps:
-      - name: Clone Project
+      - name: Checkout full history
         uses: actions/checkout@v6
         with:
-          fetch-depth: 100
-      - name: Setup Environment
-        run: echo "RELEASE_VERSION=${GITHUB_REF#refs/*/}" >> $GITHUB_ENV
-      - name: Release Job
+          fetch-depth: 0
+
+      - name: Check changelog generator
+        run: python3 .github/scripts/test_changelog.py
+
+      - name: Check announcement sender
+        run: python3 .github/scripts/test_announce_release.py
+
+      - name: Generate release notes
+        run: |
+          mkdir -p .release
+          python3 .github/scripts/changelog.py --output .release/CHANGELOG.md
+
+      - name: Package and publish
         uses: BigWigsMods/packager@master
         with:
-          args: -n "{package-name}-{project-version}"
-      - name: Publish
-        id: publish-to-discord
-        uses: Crec0/announce-n-crosspost@v1
-        if: success()
+          args: -n "{package-name}-{project-version}:{package-name}-{project-version}"
+
+      - name: Save packages and changelog
+        uses: actions/upload-artifact@v4
         with:
-          bot-token: ${{ secrets.ANNOUNCER_BOT_TOKEN }}
-          channel: ${{ env.DISCORD_NEWS_CHANNEL_ID }}
-          content: |
-            **__${{ github.event.repository.name }}__** **v${{ env.RELEASE_VERSION }}** *has been released!*
+          name: release-${{ github.sha }}
+          path: |
+            .release/*.zip
+            .release/CHANGELOG.md
+          include-hidden-files: true
+          if-no-files-found: error
 
-            You can view the changes made by viewing the [changelog](<${{ github.event.repository.html_url }}/blob/main/CHANGELOG.md>) here!
+      - name: Refresh community website
+        if: ${{ env.DEPLOY_REPOOC_ORG != '' }}
+        continue-on-error: true
+        run: curl --fail --silent --show-error --request POST --data '{}' "$DEPLOY_REPOOC_ORG"
 
-            Go grab the new version from [Wago AddOns](<${{ env.WAGO_URL }}>) or [Curse](<${{ env.CF_URL }}>)!
-
-            If you would like to help support the work I do, consider supporting me via the [Discord Shop](https://discord.com/servers/repooc-reforged-1162274244487561216) or the other various ways listed in the [${{env.RR_AUTHOR_SUPPORT_INFO_NAME}}](<${{env.RR_AUTHOR_SUPPORT_INFO_URL}}>) channel.
-
-            You can get help for the addon in the [${{env.RR_ADDON_CHANNEL_NAME}}](<${{env.RR_ADDON_CHANNEL_URL}}>) support channel!
-      - name: Print message id
-        run: echo "Message id = ${{ steps.publish-to-discord.outputs.message-id }}"
-
+      - name: Announce release and crosspost
+        if: ${{ env.ANNOUNCER_BOT_TOKEN != '' }}
+        run: python3 .github/scripts/announce_release.py --changelog .release/CHANGELOG.md
