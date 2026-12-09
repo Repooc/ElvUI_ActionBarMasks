@@ -11,7 +11,6 @@
 ## IconTexture: Interface\AddOns\ElvUI_ActionBarMasks\Logo
 
 Profile.lua
-Libs\Load_Libs.xml
 Core.lua
 Migration.lua
 Locales\Load_Locales.xml
