@@ -15,7 +15,6 @@ local GetAddOnMetadata = C_AddOns.GetAddOnMetadata or GetAddOnMetadata
 ABM.Configs = {}
 _G.ABMDB = {}
 
-local STANCE_SLOTS = _G.NUM_STANCE_SLOTS or 10
 local ACTION_SLOTS = _G.NUM_PET_ACTION_SLOTS or 10
 local texturePath = 'Interface\\Addons\\ElvUI_ActionBarMasks\\Textures\\'
 
@@ -152,126 +151,126 @@ local function GetOptions()
 	end
 end
 
-function ABM:UpdateOptions()
+function ABM:UpdateButton(button)
+	if not button or not button.rabHooked then return end
+
 	local path, border, shape = ABM:GetValidBorder()
 	local db = E.db.abm.global
-	local cooldown
+	local name = button:GetName()
+	local cooldown = button.cooldown or (name and _G[name..'Cooldown'])
 
-	for button in pairs(AB.handledbuttons) do
-		if button then
-			cooldown = button.cooldown or _G[button:GetName()..'Cooldown']
+	if button.mask then
+		button.mask:SetTexture(texturePath..shape..'\\mask.tga', 'CLAMPTOBLACKADDITIVE', 'CLAMPTOBLACKADDITIVE')
+		button.mask:SetRotation(db.border.rotate)
+	end
+	if button.border then
+		button.border:SetTexture(path)
+		button.border:SetVertexColor(db.border.color.r, db.border.color.g, db.border.color.b, 1)
+		button.border:SetRotation(db.border.rotate)
+	end
+	if button.shadow then
+		-- button.shadow:SetTexture(texturePath..db.general.shape..'\\shadow.tga')
+		button.shadow:SetTexture(texturePath..'square\\shadow.tga')
+		button.shadow:SetVertexColor(db.shadow.color.r, db.shadow.color.g, db.shadow.color.b, 1)
+		button.shadow:SetShown(db.shadow.enable and shape == 'square' and border ~= 'border100')
+		button.shadow:SetRotation(db.border.rotate)
+	end
+	if cooldown and cooldown:GetDrawSwipe() then
+		cooldown:SetSwipeTexture(texturePath..shape..'\\mask.tga')
+	end
+	if button.chargeCooldown then
+		button.chargeCooldown:SetSwipeTexture(texturePath..shape..'\\mask.tga')
+	end
+	if button.procFrame then
+		button.procFrame.procRing:SetTexture(texturePath..shape..'\\procRingWhite')
+		button.procFrame.procRing:SetVertexColor(db.proc.color.r, db.proc.color.g, db.proc.color.b, 1)
 
-			if button.mask then
-				button.mask:SetTexture(texturePath..shape..'\\mask.tga', 'CLAMPTOBLACKADDITIVE', 'CLAMPTOBLACKADDITIVE')
-				button.mask:SetRotation(db.border.rotate)
-			end
-			if button.border then
-				button.border:SetTexture(path)
-				button.border:SetVertexColor(db.border.color.r, db.border.color.g, db.border.color.b, 1)
-				button.border:SetRotation(db.border.rotate)
-			end
-			if button.shadow then
-				-- button.shadow:SetTexture(texturePath..db.general.shape..'\\shadow.tga')
-				button.shadow:SetTexture(texturePath..'square\\shadow.tga')
-				button.shadow:SetVertexColor(db.shadow.color.r, db.shadow.color.g, db.shadow.color.b, 1)
-				button.shadow:SetShown(db.shadow.enable and shape == 'square' and border ~= 'border100')
-				button.shadow:SetRotation(db.border.rotate)
-			end
-			if cooldown and cooldown:GetDrawSwipe() then
-				cooldown:SetSwipeTexture(texturePath..shape..'\\mask.tga')
-			end
-			if button.chargeCooldown then
-				button.chargeCooldown:SetSwipeTexture(texturePath..shape..'\\mask.tga')
-			end
-			if button.procFrame then
-				button.procFrame:SetSize(button:GetSize())
-
-				button.procFrame.procRing:SetSize(button:GetSize())
-				button.procFrame.procRing:SetTexture(texturePath..shape..'\\procRingWhite')
-				button.procFrame.procRing:SetVertexColor(db.proc.color.r, db.proc.color.g, db.proc.color.b, 1)
-
-				if button.procFrame.procMask then
-					if db.proc.style == 'solid' then
-						button.procFrame.procMask:SetTexture(texturePath..shape..'\\mask', 'CLAMPTOBLACKADDITIVE', 'CLAMPTOBLACKADDITIVE')
-					else
-						button.procFrame.procMask:SetTexture(texturePath..'repooctest.tga', 'CLAMPTOBLACKADDITIVE', 'CLAMPTOBLACKADDITIVE')
-					end
-					button.procFrame.procRing:AddMaskTexture(button.procFrame.procMask)
-				end
-				if button.procFrame.spinner then
-					button.procFrame.spinner:SetLooping('REPEAT') --maybe an option... idk yet
-				end
-				if button.procFrame.rotate then
-					button.procFrame.rotate:SetDuration(db.proc.speed)
-				end
-				if button.procFrame.pulse then
-					if db.proc.enable and db.proc.pulse and not button.procFrame.pulse:IsPlaying() then
-						button.procFrame.pulse:Play()
-					elseif not db.proc.enable or button.procFrame.pulse:IsPlaying() and not db.proc.pulse then
-						button.procFrame.pulse:Stop()
-					end
-				end
-				if button.procFrame.spinner then
-					if db.proc.enable and db.proc.spin and not button.procFrame.spinner:IsPlaying() then
-						button.procFrame.spinner:Play(db.proc.reverse)
-					elseif not db.proc.enable or button.procFrame.spinner:IsPlaying() and not db.proc.spin then
-						button.procFrame.spinner:Stop()
-					end
-				end
-				if shape == 'square' then
-					button.procFrame:Hide()
-					button.procFrame.spinner:Stop()
-					button.procFrame.pulse:Stop()
-				elseif db.proc.enable and button.procActive then
-					button.procFrame:Show()
-				elseif not db.proc.enable or not button.procActive then
-					button.procFrame:Hide()
-				end
-			end
-			if button:GetParent() == _G.ElvUI_BarPet and _G[button:GetName()..'Shine'] then
-				_G[button:GetName()..'Shine']:SetAlpha(shape == 'square' and 1 or 0)
-			end
-
-			if shape ~= 'square' then
-				if button._PixelGlow then button._PixelGlow:Hide() end
-				if button._ButtonGlow then button._ButtonGlow:Hide() end
-				if button._AutoCastGlow then button._AutoCastGlow:Hide() end
+		if button.procFrame.procMask then
+			if db.proc.style == 'solid' then
+				button.procFrame.procMask:SetTexture(texturePath..shape..'\\mask', 'CLAMPTOBLACKADDITIVE', 'CLAMPTOBLACKADDITIVE')
 			else
-				if button.procActive then
-					if button._PixelGlow then
-						button._PixelGlow:ClearAllPoints()
-						button._PixelGlow:Point('TOPLEFT', button, 'TOPLEFT', 5, -5)
-						button._PixelGlow:Point('BOTTOMRIGHT', button, 'BOTTOMRIGHT', -5, 5)
-						button._PixelGlow:Show()
-					end
-					if button._ButtonGlow then button._ButtonGlow:Show() end
-					if button._AutoCastGlow then button._AutoCastGlow:Show() end
-				end
+				button.procFrame.procMask:SetTexture(texturePath..'repooctest.tga', 'CLAMPTOBLACKADDITIVE', 'CLAMPTOBLACKADDITIVE')
 			end
-
-			if button.icon and button:GetParent() == _G.ElvUI_StanceBar then
-				local left, right, top, bottom = unpack({-0.05, 1.05, -0.1, 1.1})
-				local changeRatio = button.db and not button.db.keepSizeRatio
-				if changeRatio then
-					local width, height = button:GetSize()
-					local ratio = width / height
-					if ratio > 1 then
-						local trimAmount = (1 - (1 / ratio)) / 2
-						top = top + trimAmount
-						bottom = bottom - trimAmount
-					else
-						local trimAmount = (1 - ratio) / 2
-						left = left + trimAmount
-						right = right - trimAmount
-					end
-				end
-
-				-- always when masque is off, otherwise only when keepSizeRatio is off
-				if not button.useMasque or changeRatio then
-					button.icon:SetTexCoord(left, right, top, bottom)
-				end
+			button.procFrame.procRing:AddMaskTexture(button.procFrame.procMask)
+		end
+		if button.procFrame.spinner then
+			button.procFrame.spinner:SetLooping('REPEAT') --maybe an option... idk yet
+		end
+		if button.procFrame.rotate then
+			button.procFrame.rotate:SetDuration(db.proc.speed)
+		end
+		if button.procFrame.pulse then
+			if db.proc.enable and db.proc.pulse and not button.procFrame.pulse:IsPlaying() then
+				button.procFrame.pulse:Play()
+			elseif not db.proc.enable or button.procFrame.pulse:IsPlaying() and not db.proc.pulse then
+				button.procFrame.pulse:Stop()
 			end
 		end
+		if button.procFrame.spinner then
+			if db.proc.enable and db.proc.spin and not button.procFrame.spinner:IsPlaying() then
+				button.procFrame.spinner:Play(db.proc.reverse)
+			elseif not db.proc.enable or button.procFrame.spinner:IsPlaying() and not db.proc.spin then
+				button.procFrame.spinner:Stop()
+			end
+		end
+		if shape == 'square' then
+			button.procFrame:Hide()
+			button.procFrame.spinner:Stop()
+			button.procFrame.pulse:Stop()
+		elseif db.proc.enable and button.procActive then
+			button.procFrame:Show()
+		elseif not db.proc.enable or not button.procActive then
+			button.procFrame:Hide()
+		end
+	end
+	if name and button:GetParent() == _G.ElvUI_BarPet and _G[name..'Shine'] then
+		_G[name..'Shine']:SetAlpha(shape == 'square' and 1 or 0)
+	end
+
+	if shape ~= 'square' then
+		if button._PixelGlow then button._PixelGlow:Hide() end
+		if button._ButtonGlow then button._ButtonGlow:Hide() end
+		if button._AutoCastGlow then button._AutoCastGlow:Hide() end
+	else
+		if button.procActive then
+			if button._PixelGlow then
+				button._PixelGlow:ClearAllPoints()
+				button._PixelGlow:Point('TOPLEFT', button, 'TOPLEFT', 5, -5)
+				button._PixelGlow:Point('BOTTOMRIGHT', button, 'BOTTOMRIGHT', -5, 5)
+				button._PixelGlow:Show()
+			end
+			if button._ButtonGlow then button._ButtonGlow:Show() end
+			if button._AutoCastGlow then button._AutoCastGlow:Show() end
+		end
+	end
+
+	if button.icon and button:GetParent() == _G.ElvUI_StanceBar then
+		local left, right, top, bottom = unpack({-0.05, 1.05, -0.1, 1.1})
+		local changeRatio = button.db and not button.db.keepSizeRatio
+		if changeRatio then
+			local width, height = button:GetSize()
+			local ratio = width / height
+			if ratio > 1 then
+				local trimAmount = (1 - (1 / ratio)) / 2
+				top = top + trimAmount
+				bottom = bottom - trimAmount
+			else
+				local trimAmount = (1 - ratio) / 2
+				left = left + trimAmount
+				right = right - trimAmount
+			end
+		end
+
+		-- always when masque is off, otherwise only when keepSizeRatio is off
+		if not button.useMasque or changeRatio then
+			button.icon:SetTexCoord(left, right, top, bottom)
+		end
+	end
+end
+
+function ABM:UpdateOptions()
+	for button in pairs(AB.handledbuttons) do
+		ABM:UpdateButton(button)
 	end
 end
 
@@ -279,20 +278,19 @@ local function SetupMask(button)
 	if not button then return end
 
 	local name = button:GetName()
-	local normal = _G[name..'NormalTexture']
+	local normal = button.NormalTexture or (name and _G[name..'NormalTexture'])
 
-	if not button.rabHooked then
-		if button.RightEdge then button.RightEdge:Hide() end
-		if button.LeftEdge then button.LeftEdge:Hide() end
-		if button.TopEdge then button.TopEdge:Hide() end
-		if button.TopRightCorner then button.TopRightCorner:Hide() end
-		if button.TopLeftCorner then button.TopLeftCorner:Hide() end
-		if button.BottomRightCorner then button.BottomRightCorner:Hide() end
-		if button.BottomLeftCorner then button.BottomLeftCorner:Hide() end
-		if button.BottomEdge then button.BottomEdge:Hide() end
-		if button.iborder then button.iborder:Hide() end
-		if button.oborder then button.oborder:Hide() end
-	end
+	-- ElvUI can show these again when it reapplies a button template.
+	if button.RightEdge then button.RightEdge:Hide() end
+	if button.LeftEdge then button.LeftEdge:Hide() end
+	if button.TopEdge then button.TopEdge:Hide() end
+	if button.TopRightCorner then button.TopRightCorner:Hide() end
+	if button.TopLeftCorner then button.TopLeftCorner:Hide() end
+	if button.BottomRightCorner then button.BottomRightCorner:Hide() end
+	if button.BottomLeftCorner then button.BottomLeftCorner:Hide() end
+	if button.BottomEdge then button.BottomEdge:Hide() end
+	if button.iborder then button.iborder:Hide() end
+	if button.oborder then button.oborder:Hide() end
 
 	if not button.mask then
 		button.mask = button:CreateMaskTexture(nil, 'BACKGROUND', nil, 4)
@@ -331,18 +329,19 @@ local function SetupMask(button)
 	if not button.procFrame then
 		button.procFrame = CreateFrame('Frame')
 		button.procFrame:SetParent(button)
-		button.procFrame:SetPoint('Center', button)
+		button.procFrame:SetAllPoints(button)
 		button.procFrame:Hide()
 	end
 
 	if not button.ABM_TextParent then
 		button.ABM_TextParent = CreateFrame('Frame')
 		button.ABM_TextParent:SetParent(button)
-		button.ABM_TextParent:SetFrameLevel(10)
 		button.ABM_TextParent:SetAllPoints()
-		if button.HotKey then button.HotKey:SetParent(button.ABM_TextParent) end
-		if button.Count then button.Count:SetParent(button.ABM_TextParent) end
 	end
+	-- ElvUI reparents HotKey during styling, so restore the overlay each time.
+	button.ABM_TextParent:SetFrameLevel(button:GetFrameLevel() + 10)
+	if button.HotKey then button.HotKey:SetParent(button.ABM_TextParent) end
+	if button.Count then button.Count:SetParent(button.ABM_TextParent) end
 
 	--=================--
 	--= Add Proc Ring =--
@@ -408,40 +407,12 @@ local function SetupMask(button)
 	button.rabHooked = true
 end
 
-function ABM:PositionAndSizeBar(barName)
-	local bar = AB['handledBars'][barName]
-	if not bar then return end
-	local button
-	for i=1, NUM_ACTIONBAR_BUTTONS do
-		button = bar.buttons[i]
-		SetupMask(button)
-	end
-end
+-- AceHook passes the original ActionBars receiver before the button.
+function ABM:StyleButton(_, button)
+	if not button or not AB.handledbuttons[button] then return end
 
-function ABM:PositionAndSizeBarPet()
-	local button
-
-	for i = 1, ACTION_SLOTS do
-		button = _G['PetActionButton'..i]
-
-		if _G[button:GetName()..'Shine'] then
-			if E.db.abm.global.general.shape == 'square' then
-				_G[button:GetName()..'Shine']:ClearAllPoints()
-				_G[button:GetName()..'Shine']:Point('TOPLEFT', button, 'TOPLEFT', 5, -5)
-				_G[button:GetName()..'Shine']:Point('BOTTOMRIGHT', button, 'BOTTOMRIGHT', -5, 5)
-			end
-		end
-		SetupMask(button)
-	end
-end
-
-function ABM:PositionAndSizeBarShapeShift()
-	local button
-	for i = 1, STANCE_SLOTS do
-		button = _G['ElvUI_StanceBarButton'..i]
-		if not button.rabHooked then _G[button:GetName()..'Shine']:SetAlpha(0) end
-		SetupMask(button)
-	end
+	SetupMask(button)
+	ABM:UpdateButton(button)
 end
 
 local function ControlProc(button, autoCastEnabled)
@@ -499,30 +470,9 @@ function ABM:UpdatePet(event, unit)
 	end
 end
 
-function ABM:SetupFlyoutButton(_, button)
-	local parent = button:GetParent()
-	if not button.mask and parent.isActionBar then
-		SetupMask(button)
-	end
-end
-
 function ABM:LAB_OnChargeCreated(parent, cooldown)
 	if parent.mask then
 		cooldown:SetSwipeTexture(texturePath..E.db.abm.global.general.shape..'\\mask.tga')
-	end
-end
-
-function ABM:MultiCastFlyoutFrame_ToggleFlyout(_, frame)
-	local needsRefresh
-	for _, button in ipairs(frame.buttons) do
-		if not button.mask then
-			SetupMask(button)
-			needsRefresh = true
-		end
-	end
-
-	if needsRefresh then
-		ABM:UpdateOptions()
 	end
 end
 
@@ -532,25 +482,17 @@ function ABM:Initialize()
 	ABM:DBConversions()
 
 	for button in next, AB.handledbuttons do
-		SetupMask(button)
+		ABM:StyleButton(AB, button)
 	end
 
-	--for i = 1, 10 do
-	--	ABM:PositionAndSizeBar('bar'..i)
-	--end
-	--if E.Retail then
-	--	for i = 13, 15 do
-	--		ABM:PositionAndSizeBar('bar'..i)
-	--	end
-	--end
-
-	--ABM:PositionAndSizeBarPet()
-	--ABM:PositionAndSizeBarShapeShift()
-	ABM:UpdateOptions()
-
-	--ABM:SecureHook((AB, 'PositionAndSizeBar', 'UpdateOptions')
-	--ABM:SecureHook(AB, 'PositionAndSizeBarPet', 'UpdateOptions')
-	--ABM:SecureHook(AB, 'PositionAndSizeBarShapeShift', 'UpdateOptions')
+	ABM:SecureHook(AB, 'StyleButton')
+	ABM:SecureHook(AB, 'SetupFlyoutButton', 'StyleButton')
+	if AB.SkinMultiCastButton then
+		ABM:SecureHook(AB, 'SkinMultiCastButton', 'StyleButton')
+	end
+	if AB.ExtraButtons_BossStyle then
+		ABM:SecureHook(AB, 'ExtraButtons_BossStyle', 'StyleButton')
+	end
 
 	ABM:SecureHook(E, 'UpdateDB', 'UpdateOptions')
 
@@ -558,12 +500,7 @@ function ABM:Initialize()
 	ABM:SecureHook(LCG, 'ShowOverlayGlow', function(button) ControlProc(button, true) end)
 	ABM:SecureHook(LCG, 'HideOverlayGlow', function(button) ControlProc(button, false) end)
 
-	ABM:SecureHook(AB, 'SetupFlyoutButton')
 	ABM:SecureHook(AB, 'UpdatePet')
-
-	if E.Wrath then
-		ABM:SecureHook(AB, 'MultiCastFlyoutFrame_ToggleFlyout')
-	end
 end
 
 E.Libs.EP:HookInitialize(ABM, ABM.Initialize)
