@@ -9,8 +9,9 @@ local AddOnName, Engine = ...
 local ABM = E:NewModule(AddOnName, 'AceHook-3.0')
 _G[AddOnName] = Engine
 
-ABM.Title = C_AddOns.GetAddOnMetadata('ElvUI_ActionBarMasks', 'Title')
-local GetAddOnMetadata = C_AddOns.GetAddOnMetadata or GetAddOnMetadata
+local GetAddOnMetadata = (C_AddOns and C_AddOns.GetAddOnMetadata) or GetAddOnMetadata
+
+ABM.Title = GetAddOnMetadata(AddOnName, 'Title')
 
 ABM.Configs = {}
 _G.ABMDB = {}
@@ -106,14 +107,20 @@ local DefaultMasks = {
 }
 
 function ABM:ParseVersionString()
-	local version = GetAddOnMetadata(AddOnName, 'Version')
-	local prevVersion = GetAddOnMetadata(AddOnName, 'X-PreviousVersion')
-	if strfind(version, 'project%-version') then
+	local version = GetAddOnMetadata(AddOnName, 'Version') or ''
+	local prevVersion = GetAddOnMetadata(AddOnName, 'X-PreviousVersion') or '0.0.0'
+	if version == '' or strfind(version, 'project%-version') then
 		return prevVersion, prevVersion..'-git', nil, true
-	else
-		local release, extra = strmatch(version, '^v?([%d.]+)(.*)')
-		return tonumber(release), release..extra, extra ~= ''
 	end
+
+	local release, extra = strmatch(version, '^v?(%d[%d.]*)(.*)')
+	if release and not strfind(release, '%.%.') and not strfind(release, '%.$') and (extra == '' or strfind(extra, '^[-+]')) then
+		-- Keep the release identifier intact; multipart versions are not Lua numbers.
+		return release, release..extra, extra ~= ''
+	end
+
+	-- Packager can use a bare commit hash when no release tag is available.
+	return prevVersion, version, true
 end
 
 ABM.version, ABM.versionString, ABM.versionDev, ABM.versionGit = ABM:ParseVersionString()

@@ -101,8 +101,10 @@ local function configTable()
 	local rrp = GetMainCategory()
 
 	--* Plugin Section
-	local abm = ACH:Group(gsub(ABM.Title, "^.-|r%s", ""), nil, 6, 'tab', nil, nil, function() return not AB.Initialized end)
+	local title = gsub(ABM.Title, "^.-|r%s", "")
+	local abm = ACH:Group(title, nil, 6, 'tab', nil, nil, function() return not AB.Initialized end)
 	rrp.args.abm = abm
+	abm.args.version = ACH:Header(title..' — |cff99ff33'..ABM.versionString..'|r', 0)
 
 	local Global = ACH:Group(L["Global"], nil, 0, nil, nil, nil)
 	abm.args.global = Global
