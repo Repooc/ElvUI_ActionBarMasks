@@ -21,6 +21,7 @@ local texturePath = 'Interface\\Addons\\ElvUI_ActionBarMasks\\Textures\\'
 
 local DefaultMasks = {
 	circle = {
+		defaultBorder = 'border98',
 		borders = {
 			border1 = '|T'..texturePath..'circle\\border1:15:15:0:0:128:128:2:56:2:56|t Stone Thing (Loading Screen)',
 			border2 = '|T'..texturePath..'circle\\border2:15:15:0:0:128:128:2:56:2:56|t Suramar Street',
@@ -41,6 +42,7 @@ local DefaultMasks = {
 		},
 	},
 	diamond = {
+		defaultBorder = 'black3px',
 		borders = {
 			black3px = 'Black (3px)',
 			black6px = 'Black (6px)',
@@ -55,6 +57,7 @@ local DefaultMasks = {
 		},
 	},
 	hexagon = {
+		defaultBorder = 'border98',
 		borders = {
 			border97 = 'White (Thin)',
 			border98 = 'Black (Thin)',
@@ -64,6 +67,7 @@ local DefaultMasks = {
 		},
 	},
 	octagon = {
+		defaultBorder = 'border98',
 		borders = {
 			border97 = 'White (Thin)',
 			border98 = 'Black (Thin)',
@@ -73,6 +77,7 @@ local DefaultMasks = {
 		},
 	},
 	pentagon = {
+		defaultBorder = 'border98',
 		borders = {
 			border97 = 'White (Thin)',
 			border98 = 'Black (Thin)',
@@ -82,6 +87,7 @@ local DefaultMasks = {
 		},
 	},
 	pentagon2 = {
+		defaultBorder = 'border98',
 		borders = {
 			border97 = 'White (Thin)',
 			border98 = 'Black (Thin)',
@@ -91,6 +97,7 @@ local DefaultMasks = {
 		},
 	},
 	square = {
+		defaultBorder = 'border98',
 		borders = {
 			border98 = 'Sort of Glossy',
 			border99 = 'Inner Glow',
@@ -123,14 +130,13 @@ function ABM:GetValidBorder()
 
 	local border = db.border.style
 	if not maskDB[shape].borders[border] then
-		-- Get all border keys for the shape
-		local borderKeys = {}
-		for key in pairs(DefaultMasks[shape].borders) do
-			tinsert(borderKeys, key)
-		end
-		border = borderKeys[random(#borderKeys)]
+		border = maskDB[shape].defaultBorder
 	end
-	
+
+	-- Keep the options and rendered textures on the same valid selection.
+	db.general.shape = shape
+	db.border.style = border
+
 	local path = texturePath..shape..'\\'..border
 
 	return path, border, shape

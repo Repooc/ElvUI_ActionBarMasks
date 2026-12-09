@@ -31,7 +31,7 @@ local TESTER_STRING = table.concat(TESTERS, '|n')
 
 local function GetBorderValues()
 	local maskDB = ABM:GetMasksTable()
-	local shape = E.db.abm.global.general.shape or 'circle'
+	local _, _, shape = ABM:GetValidBorder()
 	return maskDB[shape].borders
 end
 
