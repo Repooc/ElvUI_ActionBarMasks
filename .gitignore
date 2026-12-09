@@ -1,0 +1,12 @@
+# Local editor settings
+/.vscode/
+
+# Generated build output
+/.release/
+__pycache__/
+*.py[cod]
+
+# Local OS metadata
+Thumbs.db
+[Dd]esktop.ini
+.DS_Store
