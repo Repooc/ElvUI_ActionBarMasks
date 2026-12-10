@@ -85,7 +85,7 @@ local DefaultMasks = {
 		borders = {
 			border98 = 'Sort of Glossy',
 			border99 = 'Inner Glow',
-			border100 = 'Outter Glow',
+			border100 = 'Outer Glow',
 		},
 	}
 }

@@ -5,7 +5,6 @@
 ## X-PreviousVersion: 1.6
 ## RequiredDeps: ElvUI
 ## DefaultState: Enabled
-## SavedVariables: ABMDB
 ## X-Curse-Project-ID: 581040
 ## X-Wago-ID: e56nY2N9
 ## IconTexture: Interface\AddOns\ElvUI_ActionBarMasks\Logo

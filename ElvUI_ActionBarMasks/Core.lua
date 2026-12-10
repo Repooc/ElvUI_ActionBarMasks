@@ -14,7 +14,6 @@ local GetAddOnMetadata = (C_AddOns and C_AddOns.GetAddOnMetadata) or GetAddOnMet
 ABM.Title = GetAddOnMetadata(AddOnName, 'Title')
 
 ABM.Configs = {}
-_G.ABMDB = {}
 
 local ACTION_SLOTS = _G.NUM_PET_ACTION_SLOTS or 10
 ABM.TexturePath = 'Interface\\Addons\\ElvUI_ActionBarMasks\\Textures\\'
@@ -73,7 +72,7 @@ function ABM:UpdatePet(_, event, unit)
 end
 
 function ABM.LAB_OnChargeCreated(_, parent, cooldown)
-	if parent.rabHooked then
+	if parent.ABM_Styled then
 		local _, _, shape = ABM:GetValidBorder()
 		cooldown:SetSwipeTexture(texturePath..shape..'\\mask.tga')
 	end

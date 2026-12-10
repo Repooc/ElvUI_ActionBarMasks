@@ -1,27 +1,33 @@
 [![Discord](https://img.shields.io/discord/1162274244487561216?style=for-the-badge&logo=discord&label=Discord)](https://repoocreforged.dev/discord) [![GitHub Repo stars](https://img.shields.io/github/stars/repooc/ElvUI_ActionBarMasks?style=for-the-badge&logo=github)](https://github.com/Repooc/ElvUI_ActionBarMasks)
 
 # **Actionbar Masks *(ElvUI Plugin)***
-[![CurseForge Game Versions](https://img.shields.io/curseforge/game-versions/581040?style=for-the-badge&logo=curseforge)](https://curseforge.com/wow/addons/actionbar-buddy-elvui-plugin) [![Version (CF)](https://img.shields.io/curseforge/v/581040?style=for-the-badge&logo=curseforge)](https://curseforge.com/wow/addons/actionbar-buddy-elvui-plugin) [![GitHub tag (with filter)](https://img.shields.io/github/v/tag/Repooc/ElvUI_ActionBarMasks?logo=github&label=Version&style=for-the-badge)](https://github.com/Repooc/ElvUI_ActionBarMasks/tags)
+[![CurseForge Game Versions](https://img.shields.io/curseforge/game-versions/581040?style=for-the-badge&logo=curseforge)](https://www.curseforge.com/wow/addons/actionbar-masks-elvui-plugin) [![Version (CF)](https://img.shields.io/curseforge/v/581040?style=for-the-badge&logo=curseforge)](https://www.curseforge.com/wow/addons/actionbar-masks-elvui-plugin) [![GitHub tag (with filter)](https://img.shields.io/github/v/tag/Repooc/ElvUI_ActionBarMasks?logo=github&label=Version&style=for-the-badge)](https://github.com/Repooc/ElvUI_ActionBarMasks/tags)
 
 
 [![Patreon](https://img.shields.io/badge/Patreon-F96854?style=for-the-badge&logo=patreon&logoColor=white)](https://www.patreon.com/repoocreforged) [![ko-fi](https://img.shields.io/badge/_-KO--FI-red?style=for-the-badge&logo=ko-fi&logoColor=white)](https://ko-fi.com/repoocreforged) 
 
 
-Do you wish you could customize the look of ElvUI actionbar buttons a bit more without the need and limitations installing Masque has?
+Customize your ElvUI action buttons with shaped icons, textured borders, and matching proc glows. ActionBar Masks adds these options directly to ElvUI, with no Masque installation required.
 
-**ActionBar Masks** is the solution! This ElvUI plugin allows you to focus on what matters by letting you adjust ElvUI's actionbars buttons with a select few shapes and various options to go with it. Take that control of your bars now and download ActionBar Masks!
+### Features
 
-### Features:
-- **Simplified Options:** The main options are all located in its own sectionn under the ActionBar, General section.
-- **Control Over All ElvUI Default Checks:** You can now have those bars show on mouseover or combat, not one or the other!
+- **Button shapes:** Choose circle, diamond, hexagon, octagon, two pentagon variants, or square.
+- **Borders:** Pick a texture for your shape, then adjust its color, opacity, and rotation.
+- **Proc glows:** Customize shaped glows with pixel or solid styles, color, opacity, pulsing, and spinning. Square buttons use ElvUI's glow settings.
+- **Pet autocast:** Matching indicators for enabled pet autocast abilities.
+- **Square shadows:** Optional shadow with its own color and opacity.
+- **ElvUI profiles:** Keep your appearance settings with your ElvUI profile.
 
-### Future Updates:
-I strive to keep ActionBar Masks up to everyone's needs. While I welcome and value your feedback, please understand that not all suggestions may be implemented. I'll carefully consider each idea for additional customization options and features, ensuring that any future updates align with the essence of this plugin.
+### Getting started
 
-Your input is crucial in shaping the journey of this addon. Thank you for being part of the community driving its growth!
+Install [ElvUI](https://tukui.org/elvui), then install ActionBar Masks from [CurseForge](https://www.curseforge.com/wow/addons/actionbar-masks-elvui-plugin) or [Wago AddOns](https://addons.wago.io/addons/elvui-actionbarmasks).
 
-*Note: Ensure you have ElvUI installed for functionality.*
+Enable ElvUI's action bars, open `/ec`, and go to **Repooc Reforged Plugins > ActionBar Masks > Options**. Choose a shape and border, then adjust the glow settings. Reload your UI after enabling or disabling the plugin.
 
-Download now and get what you deserve!
+ActionBar Masks targets the official WoW clients supported by ElvUI, including Retail, Classic Era, Burning Crusade Classic, Wrath Titan Reforged, Mists of Pandaria Classic, and Forever. Install an ElvUI build that supports your game client.
 
-![Demo Image](https://i.imgur.com/vMpVFy1.png)
+### Support and feedback
+
+Report bugs or suggest improvements on [GitHub](https://github.com/Repooc/ElvUI_ActionBarMasks/issues), or visit the [ActionBar Masks support channel](https://discord.com/channels/1162274244487561216/1259294228563890217) in Repooc Reforged Discord.
+
+![ActionBar Masks example](https://i.imgur.com/vMpVFy1.png)

@@ -57,7 +57,7 @@ function ABM:UpdateProc(button)
 end
 
 function ABM:UpdateButton(button)
-	if not button or not button.rabHooked then return end
+	if not button or not button.ABM_Styled then return end
 
 	local path, border, shape = ABM:GetValidBorder()
 	local db = E.db.abm.global
@@ -74,7 +74,6 @@ function ABM:UpdateButton(button)
 		button.border:SetRotation(db.border.rotate)
 	end
 	if button.shadow then
-		-- button.shadow:SetTexture(texturePath..db.general.shape..'\\shadow.tga')
 		button.shadow:SetTexture(texturePath..'square\\shadow.tga')
 		button.shadow:SetVertexColor(db.shadow.color.r, db.shadow.color.g, db.shadow.color.b, db.shadow.color.a or 1)
 		button.shadow:SetShown(db.shadow.enable and shape == 'square' and border ~= 'border100')
@@ -106,7 +105,7 @@ function ABM:UpdateButton(button)
 			button.procFrame.procRing:AddMaskTexture(button.procFrame.procMask)
 		end
 		if button.procFrame.spinner then
-			button.procFrame.spinner:SetLooping('REPEAT') --maybe an option... idk yet
+			button.procFrame.spinner:SetLooping('REPEAT')
 		end
 		if button.procFrame.rotate then
 			button.procFrame.rotate:SetDuration(db.proc.speed)
@@ -167,7 +166,7 @@ local function SetupMask(button)
 		button.mask:SetAllPoints(button)
 	end
 
-	if button.mask and not button.rabHooked then
+	if button.mask and not button.ABM_Styled then
 		if button.SpellHighlightTexture then button.SpellHighlightTexture:AddMaskTexture(button.mask) end
 		if button.checked then button.checked:AddMaskTexture(button.mask) end
 		if button.hover then button.hover:AddMaskTexture(button.mask) end
@@ -249,8 +248,6 @@ local function SetupMask(button)
 		button.procFrame.rotate:SetTarget(button.procFrame.procMask)
 		button.procFrame.rotate:SetStartDelay(0)
 		button.procFrame.rotate:SetDegrees(360)
-		-- button.procFrame.rotate:SetSmoothing('OUT')
-		-- button.procFrame.rotate:SetOrigin('CENTER', 0, 0)
 	end
 
 	--========================--
@@ -274,7 +271,7 @@ local function SetupMask(button)
 		button.procFrame.scaleOut:SetScaleTo(1.05, 1.05)
 	end
 
-	button.rabHooked = true
+	button.ABM_Styled = true
 end
 
 -- AceHook passes the original ActionBars receiver before the button.
