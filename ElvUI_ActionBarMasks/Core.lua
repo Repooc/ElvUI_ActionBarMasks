@@ -291,6 +291,11 @@ function ABM:UpdateOptions()
 	end
 end
 
+function ABM:UpdateProfile()
+	ABM:DBConversions()
+	if ABM.Initialized then ABM:UpdateOptions() end
+end
+
 local function SetupMask(button)
 	if not button then return end
 
@@ -458,8 +463,9 @@ end
 
 function ABM:Initialize()
 	EP:RegisterPlugin(AddOnName, GetOptions, nil, ABM.versionString)
-	if not AB.Initialized or not E.db.abm.global.enable then return end
 	ABM:DBConversions()
+	ABM:SecureHook(E, 'UpdateDB', 'UpdateProfile')
+	if not AB.Initialized or not E.db.abm.global.enable then return end
 
 	for button in next, AB.handledbuttons do
 		ABM:StyleButton(AB, button)
@@ -474,14 +480,13 @@ function ABM:Initialize()
 		ABM:SecureHook(AB, 'ExtraButtons_BossStyle', 'StyleButton')
 	end
 
-	ABM:SecureHook(E, 'UpdateDB', 'UpdateOptions')
-
 	LAB.RegisterCallback(ABM, 'OnChargeCreated', ABM.LAB_OnChargeCreated)
 	ABM:SecureHook(LCG, 'ShowOverlayGlow', function(button) ControlProc(button, true) end)
 	ABM:SecureHook(LCG, 'HideOverlayGlow', function(button) ControlProc(button, false) end)
 
 	ABM:SecureHook(AB, 'UpdatePet')
 	ABM:UpdatePet(AB) -- Restore autocast indicators that were active before initialization.
+	ABM.Initialized = true
 end
 
 E.Libs.EP:HookInitialize(ABM, ABM.Initialize)

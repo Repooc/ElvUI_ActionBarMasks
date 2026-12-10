@@ -26,7 +26,7 @@ local defaults = {
 }
 
 P.abm = {
-	dbConverted = nil, -- use this to let DBConversions run once per profile
+	migrationVersion = nil, -- Tracks saved layout conversions per profile.
 	global = CopyTable(defaults),
 }
 P.abm.global.enable = true
