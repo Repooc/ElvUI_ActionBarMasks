@@ -1,6 +1,6 @@
 [![Discord](https://img.shields.io/discord/1162274244487561216?style=for-the-badge&logo=discord&label=Discord)](https://repoocreforged.dev/discord) [![GitHub Repo stars](https://img.shields.io/github/stars/repooc/ElvUI_ActionBarMasks?style=for-the-badge&logo=github)](https://github.com/Repooc/ElvUI_ActionBarMasks)
 
-# **Actionbar Masks *(ElvUI Plugin)***
+# Actionbar Masks *(ElvUI Plugin)*
 [![CurseForge Game Versions](https://img.shields.io/curseforge/game-versions/581040?style=for-the-badge&logo=curseforge)](https://www.curseforge.com/wow/addons/actionbar-masks-elvui-plugin) [![Version (CF)](https://img.shields.io/curseforge/v/581040?style=for-the-badge&logo=curseforge)](https://www.curseforge.com/wow/addons/actionbar-masks-elvui-plugin) [![GitHub tag (with filter)](https://img.shields.io/github/v/tag/Repooc/ElvUI_ActionBarMasks?logo=github&label=Version&style=for-the-badge)](https://github.com/Repooc/ElvUI_ActionBarMasks/tags)
 
 
