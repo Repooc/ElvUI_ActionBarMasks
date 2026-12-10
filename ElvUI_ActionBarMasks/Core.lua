@@ -50,6 +50,9 @@ end
 
 function ABM:UpdateProfile()
 	ABM:DBConversions()
+	if AB.Initialized and (not not E.db.abm.global.enable) ~= (not not ABM.Initialized) then
+		E:StaticPopup_Show('CONFIG_RL')
+	end
 	if ABM.Initialized then ABM:UpdateOptions() end
 end
 

@@ -5,6 +5,22 @@ local AB = E.ActionBars
 local texturePath = ABM.TexturePath
 
 local defaultGlows = { '_PixelGlow', '_ButtonGlow', '_AutoCastGlow', '_ProcGlow' }
+local shadowTexture = texturePath..'square\\shadow.tga'
+local pixelProcTexture = texturePath..'repooctest.tga'
+
+local function GetAppearance()
+	local path, border, shape = ABM:GetValidBorder()
+	local db = E.db.abm.global
+	return {
+		db = db,
+		shape = shape,
+		border = border,
+		borderTexture = path,
+		maskTexture = texturePath..shape..'\\mask.tga',
+		procRingTexture = texturePath..shape..'\\procRingWhite',
+		procMaskTexture = db.proc.style == 'solid' and texturePath..shape..'\\mask' or pixelProcTexture,
+	}
+end
 
 function ABM:UpdateProc(button)
 	if not button or not button.procFrame then return end
@@ -56,53 +72,48 @@ function ABM:UpdateProc(button)
 	end
 end
 
-function ABM:UpdateButton(button)
+function ABM:UpdateButton(button, appearance)
 	if not button or not button.ABM_Styled then return end
 
-	local path, border, shape = ABM:GetValidBorder()
-	local db = E.db.abm.global
+	appearance = appearance or GetAppearance()
+	local db, shape = appearance.db, appearance.shape
 	local name = button:GetName()
 	local cooldown = button.cooldown or (name and _G[name..'Cooldown'])
 
 	if button.mask then
-		button.mask:SetTexture(texturePath..shape..'\\mask.tga', 'CLAMPTOBLACKADDITIVE', 'CLAMPTOBLACKADDITIVE')
+		button.mask:SetTexture(appearance.maskTexture, 'CLAMPTOBLACKADDITIVE', 'CLAMPTOBLACKADDITIVE')
 		button.mask:SetRotation(db.border.rotate)
 	end
 	if button.border then
-		button.border:SetTexture(path)
+		button.border:SetTexture(appearance.borderTexture)
 		button.border:SetVertexColor(db.border.color.r, db.border.color.g, db.border.color.b, db.border.color.a or 1)
 		button.border:SetRotation(db.border.rotate)
 	end
 	if button.shadow then
-		button.shadow:SetTexture(texturePath..'square\\shadow.tga')
+		button.shadow:SetTexture(shadowTexture)
 		button.shadow:SetVertexColor(db.shadow.color.r, db.shadow.color.g, db.shadow.color.b, db.shadow.color.a or 1)
-		button.shadow:SetShown(db.shadow.enable and shape == 'square' and border ~= 'border100')
+		button.shadow:SetShown(db.shadow.enable and shape == 'square' and appearance.border ~= 'border100')
 		button.shadow:SetRotation(db.border.rotate)
 	end
 	-- GetDrawSwipe can be secret on Retail. A texture change leaves visibility alone.
 	if cooldown then
-		cooldown:SetSwipeTexture(texturePath..shape..'\\mask.tga')
+		cooldown:SetSwipeTexture(appearance.maskTexture)
 	end
 	if button.chargeCooldown then
-		button.chargeCooldown:SetSwipeTexture(texturePath..shape..'\\mask.tga')
+		button.chargeCooldown:SetSwipeTexture(appearance.maskTexture)
 	end
 	if button.lossOfControlCooldown then
-		button.lossOfControlCooldown:SetSwipeTexture(texturePath..shape..'\\mask.tga')
+		button.lossOfControlCooldown:SetSwipeTexture(appearance.maskTexture)
 	end
 	if button.AuraCooldown then
-		button.AuraCooldown:SetSwipeTexture(texturePath..shape..'\\mask.tga')
+		button.AuraCooldown:SetSwipeTexture(appearance.maskTexture)
 	end
 	if button.procFrame then
-		button.procFrame.procRing:SetTexture(texturePath..shape..'\\procRingWhite')
+		button.procFrame.procRing:SetTexture(appearance.procRingTexture)
 		button.procFrame.procRing:SetVertexColor(db.proc.color.r, db.proc.color.g, db.proc.color.b, db.proc.color.a or 1)
 
 		if button.procFrame.procMask then
-			if db.proc.style == 'solid' then
-				button.procFrame.procMask:SetTexture(texturePath..shape..'\\mask', 'CLAMPTOBLACKADDITIVE', 'CLAMPTOBLACKADDITIVE')
-			else
-				button.procFrame.procMask:SetTexture(texturePath..'repooctest.tga', 'CLAMPTOBLACKADDITIVE', 'CLAMPTOBLACKADDITIVE')
-			end
-			button.procFrame.procRing:AddMaskTexture(button.procFrame.procMask)
+			button.procFrame.procMask:SetTexture(appearance.procMaskTexture, 'CLAMPTOBLACKADDITIVE', 'CLAMPTOBLACKADDITIVE')
 		end
 		if button.procFrame.spinner then
 			button.procFrame.spinner:SetLooping('REPEAT')
@@ -114,7 +125,7 @@ function ABM:UpdateButton(button)
 	ABM:UpdateProc(button)
 
 	if button.icon and button:GetParent() == _G.ElvUI_StanceBar then
-		local left, right, top, bottom = unpack({-0.05, 1.05, -0.1, 1.1})
+		local left, right, top, bottom = -0.05, 1.05, -0.1, 1.1
 		local changeRatio = button.db and not button.db.keepSizeRatio
 		if changeRatio then
 			local width, height = button:GetSize()
@@ -138,8 +149,9 @@ function ABM:UpdateButton(button)
 end
 
 function ABM:UpdateOptions()
+	local appearance = GetAppearance()
 	for button in pairs(AB.handledbuttons) do
-		ABM:UpdateButton(button)
+		ABM:UpdateButton(button, appearance)
 	end
 end
 
@@ -148,6 +160,17 @@ local function SetupMask(button)
 
 	local name = button:GetName()
 	local normal = button.NormalTexture or (name and _G[name..'NormalTexture'])
+	if not button.ABM_Styled and button.procActive == nil then
+		-- ElvUI may have started an overlay before our glow hooks were installed.
+		button.procActive = false
+		for _, key in ipairs(defaultGlows) do
+			local glow = button[key]
+			if glow and glow:IsShown() and not (glow.animOut and glow.animOut:IsPlaying()) then
+				button.procActive = true
+				break
+			end
+		end
+	end
 
 	-- ElvUI can show these again when it reapplies a button template.
 	if button.RightEdge then button.RightEdge:Hide() end
@@ -230,6 +253,7 @@ local function SetupMask(button)
 		button.procFrame.procMask:SetParent(button.procFrame)
 		button.procFrame.procMask:SetPoint('CENTER', button.procFrame.procRing)
 		button.procFrame.procMask:SetSize(80, 80)
+		button.procFrame.procRing:AddMaskTexture(button.procFrame.procMask)
 	end
 
 	--==========================--
