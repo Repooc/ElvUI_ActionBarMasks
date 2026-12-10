@@ -234,11 +234,18 @@ function ABM:UpdateButton(button)
 		button.shadow:SetShown(db.shadow.enable and shape == 'square' and border ~= 'border100')
 		button.shadow:SetRotation(db.border.rotate)
 	end
-	if cooldown and cooldown:GetDrawSwipe() then
+	-- GetDrawSwipe can be secret on Retail. A texture change leaves visibility alone.
+	if cooldown then
 		cooldown:SetSwipeTexture(texturePath..shape..'\\mask.tga')
 	end
 	if button.chargeCooldown then
 		button.chargeCooldown:SetSwipeTexture(texturePath..shape..'\\mask.tga')
+	end
+	if button.lossOfControlCooldown then
+		button.lossOfControlCooldown:SetSwipeTexture(texturePath..shape..'\\mask.tga')
+	end
+	if button.AuraCooldown then
+		button.AuraCooldown:SetSwipeTexture(texturePath..shape..'\\mask.tga')
 	end
 	if button.procFrame then
 		button.procFrame.procRing:SetTexture(texturePath..shape..'\\procRingWhite')
@@ -455,9 +462,10 @@ function ABM:UpdatePet(_, event, unit)
 	end
 end
 
-function ABM:LAB_OnChargeCreated(parent, cooldown)
-	if parent.mask then
-		cooldown:SetSwipeTexture(texturePath..E.db.abm.global.general.shape..'\\mask.tga')
+function ABM.LAB_OnChargeCreated(_, parent, cooldown)
+	if parent.rabHooked then
+		local _, _, shape = ABM:GetValidBorder()
+		cooldown:SetSwipeTexture(texturePath..shape..'\\mask.tga')
 	end
 end
 
