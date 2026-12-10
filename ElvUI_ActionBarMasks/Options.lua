@@ -153,7 +153,7 @@ local function configTable()
 	local Support = ACH:Group(L["Support"], nil, 1)
 	Help.args.support = Support
 	Support.inline = true
-	Support.args.wago = ACH:Execute(L["Wago Page"], nil, 1, function() E:StaticPopup_Show('ELVUI_EDITBOX', nil, nil, 'https://addons.wago.io/addons/elvui-actionbarmasks') end, nil, nil, 140)
+	Support.args.wago = ACH:Execute(L["Wago Page"], nil, 1, function() E:StaticPopup_Show('ELVUI_EDITBOX', nil, nil, 'https://addons.wago.io/addons/actionbar-masks-elvui-plugin') end, nil, nil, 140)
 	Support.args.curse = ACH:Execute(L["Curseforge Page"], nil, 2, function() E:StaticPopup_Show('ELVUI_EDITBOX', nil, nil, 'https://www.curseforge.com/wow/addons/actionbar-masks-elvui-plugin') end, nil, nil, 140)
 	Support.args.git = ACH:Execute(L["Ticket Tracker"], nil, 3, function() E:StaticPopup_Show('ELVUI_EDITBOX', nil, nil, 'https://github.com/Repooc/ElvUI_ActionBarMasks/issues') end, nil, nil, 140)
 	Support.args.discord = ACH:Execute(L["Discord"], nil, 4, function() E:StaticPopup_Show('ELVUI_EDITBOX', nil, nil, 'https://discord.com/channels/1162274244487561216/1259294228563890217') end, nil, nil, 140)

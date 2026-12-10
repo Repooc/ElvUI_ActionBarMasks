@@ -20,7 +20,7 @@ Customize your ElvUI action buttons with shaped icons, textured borders, and mat
 
 ### Getting started
 
-Install [ElvUI](https://tukui.org/elvui), then install ActionBar Masks from [CurseForge](https://www.curseforge.com/wow/addons/actionbar-masks-elvui-plugin) or [Wago AddOns](https://addons.wago.io/addons/elvui-actionbarmasks).
+Install [ElvUI](https://tukui.org/elvui), then install ActionBar Masks from [CurseForge](https://www.curseforge.com/wow/addons/actionbar-masks-elvui-plugin) or [Wago AddOns](https://addons.wago.io/addons/actionbar-masks-elvui-plugin).
 
 Enable ElvUI's action bars, open `/ec`, and go to **Repooc Reforged Plugins > ActionBar Masks > Options**. Choose a shape and border, then adjust the glow settings. Reload your UI after enabling or disabling the plugin.
 

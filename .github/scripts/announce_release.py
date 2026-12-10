@@ -15,7 +15,7 @@ API = "https://discord.com/api/v10"
 BANNER = "https://repository-images.githubusercontent.com/482364703/3140862c-8faf-45cd-bd5f-7f62968dbd23"
 ADDON_PAGES = (
     ("CurseForge", "https://www.curseforge.com/wow/addons/actionbar-masks-elvui-plugin"),
-    ("Wago", "https://addons.wago.io/addons/elvui-actionbarmasks"),
+    ("Wago", "https://addons.wago.io/addons/actionbar-masks-elvui-plugin"),
 )
 COMMUNITY = (
     ("Addon Support", "https://discord.com/channels/1162274244487561216/1259294228563890217"),
