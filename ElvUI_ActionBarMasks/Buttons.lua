@@ -22,6 +22,34 @@ local function GetAppearance()
 	}
 end
 
+local function UpdateCastMask(frame, button, appearance, ...)
+	local shaped = appearance.shape ~= 'square'
+	local mask = frame.ABM_CastMask
+	if shaped then
+		if not mask then
+			mask = frame:CreateMaskTexture(nil, 'ARTWORK')
+			mask:SetAllPoints(button)
+			frame.ABM_CastMask = mask
+		end
+		mask:SetTexture(appearance.maskTexture, 'CLAMPTOBLACKADDITIVE', 'CLAMPTOBLACKADDITIVE')
+		mask:SetRotation(appearance.db.border.rotate)
+	end
+
+	-- Keep the native animation masks; add only a static clip for our button shape.
+	for i = 1, select('#', ...) do
+		local texture = select(i, ...)
+		if texture then
+			if shaped and not texture.ABM_CastMask then
+				texture:AddMaskTexture(mask)
+				texture.ABM_CastMask = mask
+			elseif not shaped and texture.ABM_CastMask then
+				texture:RemoveMaskTexture(texture.ABM_CastMask)
+				texture.ABM_CastMask = nil
+			end
+		end
+	end
+end
+
 function ABM:UpdateProc(button)
 	if not button or not button.procFrame then return end
 
@@ -121,6 +149,12 @@ function ABM:UpdateButton(button, appearance)
 		if button.procFrame.rotate then
 			button.procFrame.rotate:SetDuration(db.proc.speed)
 		end
+	end
+	local cast = button.SpellCastAnimFrame
+	if cast then
+		local fill, burst = cast.Fill, cast.EndBurst
+		if fill then UpdateCastMask(fill, button, appearance, fill.CastFill, fill.InnerGlowTexture) end
+		if burst then UpdateCastMask(burst, button, appearance, burst.GlowRing) end
 	end
 	ABM:UpdateProc(button)
 
