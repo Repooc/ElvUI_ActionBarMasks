@@ -1,7 +1,13 @@
 -- English localization file for enUS and enGB.
 local L = ElvUI[1].Libs.ACL:NewLocale('ElvUI', 'enUS', true, true)
 
-L["ABM_CREDITS"] = "Just a want to give credit to The following people for helping me maintain this addon with testing, coding, textures and people who also have helped me through donations. Please note for donation acknowledgments, only the names of people who messaged me or noted in the donation will be listed as you ask (within reason of course)."
+L["ABM_CREDITS"] = "Thanks to everyone who helps maintain ActionBar Masks through testing, code, textures, and donations. Donation acknowledgments are added on request."
+L["Border & Texture Options"] = true
+L["Shadow Options"] = true
+L["Enable masks for ElvUI action buttons. Requires a UI reload."] = true
+L["Choose a button shape. Square buttons use ElvUI's glow settings."] = true
+L["Rotation Time"] = true
+L["Seconds per full rotation. Lower values spin faster."] = true
 L["Border / Shadow Options"] = true
 L["Curseforge Page"] = true
 L["Donators"] = true

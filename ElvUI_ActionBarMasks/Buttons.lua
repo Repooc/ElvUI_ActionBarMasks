@@ -70,13 +70,13 @@ function ABM:UpdateButton(button)
 	end
 	if button.border then
 		button.border:SetTexture(path)
-		button.border:SetVertexColor(db.border.color.r, db.border.color.g, db.border.color.b, 1)
+		button.border:SetVertexColor(db.border.color.r, db.border.color.g, db.border.color.b, db.border.color.a or 1)
 		button.border:SetRotation(db.border.rotate)
 	end
 	if button.shadow then
 		-- button.shadow:SetTexture(texturePath..db.general.shape..'\\shadow.tga')
 		button.shadow:SetTexture(texturePath..'square\\shadow.tga')
-		button.shadow:SetVertexColor(db.shadow.color.r, db.shadow.color.g, db.shadow.color.b, 1)
+		button.shadow:SetVertexColor(db.shadow.color.r, db.shadow.color.g, db.shadow.color.b, db.shadow.color.a or 1)
 		button.shadow:SetShown(db.shadow.enable and shape == 'square' and border ~= 'border100')
 		button.shadow:SetRotation(db.border.rotate)
 	end
@@ -95,7 +95,7 @@ function ABM:UpdateButton(button)
 	end
 	if button.procFrame then
 		button.procFrame.procRing:SetTexture(texturePath..shape..'\\procRingWhite')
-		button.procFrame.procRing:SetVertexColor(db.proc.color.r, db.proc.color.g, db.proc.color.b, 1)
+		button.procFrame.procRing:SetVertexColor(db.proc.color.r, db.proc.color.g, db.proc.color.b, db.proc.color.a or 1)
 
 		if button.procFrame.procMask then
 			if db.proc.style == 'solid' then

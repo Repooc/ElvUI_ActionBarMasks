@@ -56,6 +56,14 @@ local function actionSubGroup(info, ...)
 	ABM:UpdateOptions()
 end
 
+local function MasksDisabled()
+	return not AB.Initialized or not ABM.Initialized or not E.db.abm.global.enable
+end
+
+local function ProcDisabled()
+	return MasksDisabled() or not E.db.abm.global.proc.enable
+end
+
 local function GetMainCategory()
 	local rrp = E.Options.args.rrp
 	if not rrp then
@@ -102,42 +110,42 @@ local function configTable()
 
 	--* Plugin Section
 	local title = gsub(ABM.Title, "^.-|r%s", "")
-	local abm = ACH:Group(title, nil, 6, 'tab', nil, nil, function() return not AB.Initialized end)
+	local abm = ACH:Group(title, nil, 6, 'tab')
 	rrp.args.abm = abm
 	abm.args.version = ACH:Header(title..' — |cff99ff33'..ABM.versionString..'|r', 0)
 
-	local Global = ACH:Group(L["Global"], nil, 0, nil, nil, nil)
+	local Global = ACH:Group(L["Options"], nil, 1, nil, nil, nil, function() return not AB.Initialized end)
 	abm.args.global = Global
-	Global.args.enable = ACH:Toggle(L["Enable"], nil, 0, nil, nil, nil, function(info) return E.db.abm.global[info[#info]] end, function(info, value) E.db.abm.global[info[#info]] = value E.ShowPopup = true end, not AB.Initialized or false)
+	Global.args.enable = ACH:Toggle(L["Enable"], L["Enable masks for ElvUI action buttons. Requires a UI reload."], 0, nil, nil, nil, function(info) return E.db.abm.global[info[#info]] end, function(info, value) E.db.abm.global[info[#info]] = value E.ShowPopup = true end, function() return not AB.Initialized end)
 
-	local General = ACH:Group(L["General"], nil, 5, nil, function(info) return E.db.abm.global.general[info[#info]] end, function(info, value) E.db.abm.global.general[info[#info]] = value ABM:UpdateOptions() end, function() return not AB.Initialized or not E.db.abm.global.enable end)
+	local General = ACH:Group(L["General"], nil, 5, nil, actionSubGroup, actionSubGroup, MasksDisabled)
 	Global.args.general = General
 	General.inline = true
-	General.args.shape = ACH:Select(L["Mask Shape"], nil, 2, {circle = 'Circle', diamond = 'Diamond', hexagon = 'Hexagon', pentagon = 'Pentagon', pentagon2 = 'Pentagon 2', square = 'Square', octagon = 'Octagon'}, nil, nil, nil, nil, nil, function() return not AB.Initialized or not E.db.abm.global.enable end)
+	General.args.shape = ACH:Select(L["Mask Shape"], L["Choose a button shape. Square buttons use ElvUI's glow settings."], 2, {circle = 'Circle', diamond = 'Diamond', hexagon = 'Hexagon', pentagon = 'Pentagon', pentagon2 = 'Pentagon 2', square = 'Square', octagon = 'Octagon'})
 
-	local Border = ACH:Group(L["Border & Texture Options"], nil, 5, nil, function(info) return E.db.abm.global.border[info[#info]] end, function(info, value) E.db.abm.global.border[info[#info]] = value ABM:UpdateOptions() end, function() return not AB.Initialized or not E.db.abm.global.enable end)
+	local Border = ACH:Group(L["Border & Texture Options"], nil, 10, nil, actionSubGroup, actionSubGroup, MasksDisabled)
 	Global.args.border = Border
 	Border.inline = true
-	Border.args.color = ACH:Color(L["Color"], desc, 1, true, nil, actionSubGroup, actionSubGroup)
+	Border.args.color = ACH:Color(L["Color"], nil, 1, true)
 	Border.args.style = ACH:Select(L["Style"], nil, 2, GetBorderValues, nil, 225, function() local _, border = ABM:GetValidBorder() return border end)
-	Border.args.rotate = ACH:Range(L["Rotate"], nil, 2, { min = -3.14, max = 3.14, step = 0.01 })
+	Border.args.rotate = ACH:Range(L["Rotate"], nil, 3, { min = -3.14, max = 3.14, step = 0.01 })
 
-	local Shadow = ACH:Group(L["Shadow Options"], nil, 10, nil, actionSubGroup, actionSubGroup, function() return not AB.Initialized or not E.db.abm.global.enable end, function() return E.db.abm.global.general.shape ~= 'square' or E.db.abm.global.border.style == 'border100' end)
+	local Shadow = ACH:Group(L["Shadow Options"], nil, 15, nil, actionSubGroup, actionSubGroup, MasksDisabled, function() return E.db.abm.global.general.shape ~= 'square' or E.db.abm.global.border.style == 'border100' end)
 	Global.args.shadow = Shadow
 	Shadow.inline = true
 	Shadow.args.enable = ACH:Toggle(L["Enable"], nil, 1)
-	Shadow.args.color = ACH:Color(L["Color"], desc, 2, true)
+	Shadow.args.color = ACH:Color(L["Color"], nil, 2, true, nil, nil, nil, function() return MasksDisabled() or not E.db.abm.global.shadow.enable end)
 
-	local Proc = ACH:Group(L["Spell Proc Glow"], nil, 15, nil, actionSubGroup, actionSubGroup, function() return not AB.Initialized or not E.db.abm.global.enable or not E.db.abm.global.proc.enable end, function() return E.db.abm.global.general.shape == 'square' end)
+	local Proc = ACH:Group(L["Spell Proc Glow"], nil, 20, nil, actionSubGroup, actionSubGroup, ProcDisabled, function() return E.db.abm.global.general.shape == 'square' end)
 	Global.args.proc = Proc
 	Proc.inline = true
-	Proc.args.enable = ACH:Toggle(L["Enable"], nil, 0, nil, nil, nil, nil, nil, function() return not AB.Initialized or not E.db.abm.global.enable end)
+	Proc.args.enable = ACH:Toggle(L["Enable"], nil, 0, nil, nil, nil, nil, nil, MasksDisabled)
 	Proc.args.pulse = ACH:Toggle(L["Pulse"], nil, 1)
 	Proc.args.spin = ACH:Toggle(L["Spin"], nil, 2)
 	Proc.args.spacer1 = ACH:Spacer(3, 'full')
-	Proc.args.color = ACH:Color(L["Color"], desc, 4, true)
+	Proc.args.color = ACH:Color(L["Color"], nil, 4, true)
 	Proc.args.style = ACH:Select(L["Style"], nil, 5, {pixel = 'Pixel', solid = 'Solid'})
-	Proc.args.speed = ACH:Range(L["SPEED"], L["The lower the setting, the faster.  This value represents the time it takes to rotate 360 degrees."], 6, { min = 0.1, max = 30, softMin = 0.1, softMax = 20, step = 0.1 }, nil, nil, nil, disabled, hidden)
+	Proc.args.speed = ACH:Range(L["Rotation Time"], L["Seconds per full rotation. Lower values spin faster."], 6, { min = 0.1, max = 30, softMin = 0.1, softMax = 20, step = 0.1 }, nil, nil, nil, function() return ProcDisabled() or not E.db.abm.global.proc.spin end)
 
 	local Help = ACH:Group(L["Help"], nil, 99, nil, nil, nil, false)
 	abm.args.help = Help
@@ -146,9 +154,9 @@ local function configTable()
 	Help.args.support = Support
 	Support.inline = true
 	Support.args.wago = ACH:Execute(L["Wago Page"], nil, 1, function() E:StaticPopup_Show('ELVUI_EDITBOX', nil, nil, 'https://addons.wago.io/addons/elvui-actionbarmasks') end, nil, nil, 140)
-	Support.args.curse = ACH:Execute(L["Curseforge Page"], nil, 1, function() E:StaticPopup_Show('ELVUI_EDITBOX', nil, nil, 'https://www.curseforge.com/wow/addons/actionbar-masks-elvui-plugin') end, nil, nil, 140)
-	Support.args.git = ACH:Execute(L["Ticket Tracker"], nil, 2, function() E:StaticPopup_Show('ELVUI_EDITBOX', nil, nil, 'https://github.com/Repooc/ElvUI_ActionBarMasks/issues') end, nil, nil, 140)
-	Support.args.discord = ACH:Execute(L["Discord"], nil, 3, function() E:StaticPopup_Show('ELVUI_EDITBOX', nil, nil, 'https://discord.gg/') end, nil, nil, 140, nil, nil, true)
+	Support.args.curse = ACH:Execute(L["Curseforge Page"], nil, 2, function() E:StaticPopup_Show('ELVUI_EDITBOX', nil, nil, 'https://www.curseforge.com/wow/addons/actionbar-masks-elvui-plugin') end, nil, nil, 140)
+	Support.args.git = ACH:Execute(L["Ticket Tracker"], nil, 3, function() E:StaticPopup_Show('ELVUI_EDITBOX', nil, nil, 'https://github.com/Repooc/ElvUI_ActionBarMasks/issues') end, nil, nil, 140)
+	Support.args.discord = ACH:Execute(L["Discord"], nil, 4, function() E:StaticPopup_Show('ELVUI_EDITBOX', nil, nil, 'https://discord.com/channels/1162274244487561216/1259294228563890217') end, nil, nil, 140)
 
 	local Download = ACH:Group(L["Download"], nil, 2)
 	Help.args.download = Download
