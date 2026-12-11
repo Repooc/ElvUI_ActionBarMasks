@@ -4,7 +4,7 @@ local AB = E.ActionBars
 local ACH = E.Libs.ACH
 
 local DONATORS = {
-	'None to be displayed at this time.',
+	L["No donors to display yet."],
 }
 
 local DEVELOPERS = {
@@ -67,20 +67,20 @@ end
 local function GetMainCategory()
 	local rrp = E.Options.args.rrp
 	if not rrp then
-		rrp = ACH:Group('|cff00FF98Repooc Reforged|r |cffA330C9Plugins|r', nil, 6)
+		rrp = ACH:Group('|cff00FF98Repooc Reforged|r |cffA330C9'..L["Plugins"]..'|r', nil, 6)
 		E.Options.args.rrp = rrp
 	end
 
 	-- Share the legacy library's category without replacing other plugins or Help.
 	if not rrp.args.help then
-		local help = ACH:Group('Help', nil, 99)
+		local help = ACH:Group(L["Help"], nil, 99)
 		rrp.args.help = help
-		help.args.support = ACH:Group('Support', nil, 1)
+		help.args.support = ACH:Group(L["Support"], nil, 1)
 		help.args.support.inline = true
 		local links = {
-			{ 'curse', 'AddOns on Curseforge', 'https://legacy.curseforge.com/members/repooc/projects' },
-			{ 'wago', 'AddOns on Wago', 'https://addons.wago.io/user/Repooc' },
-			{ 'discord', 'Discord', 'https://repoocreforged.dev/discord' }
+			{ 'curse', L["AddOns on CurseForge"], 'https://legacy.curseforge.com/members/repooc/projects' },
+			{ 'wago', L["AddOns on Wago"], 'https://addons.wago.io/user/Repooc' },
+			{ 'discord', L["Discord"], 'https://repoocreforged.dev/discord' }
 		}
 		for index, link in ipairs(links) do
 			local url = link[3]
@@ -96,9 +96,9 @@ local function GetMainCategory()
 			'Tsxy'
 		}
 		table.sort(supporters, function(a, b) return E:StripString(a) < E:StripString(b) end)
-		help.args.supporters = ACH:Group('Supporters', nil, 8)
+		help.args.supporters = ACH:Group(L["Supporters"], nil, 8)
 		help.args.supporters.inline = true
-		help.args.supporters.args.string = ACH:Description('|cff00FF98Repooc Reforged|r |cffA330C9Community|r|n'..table.concat(supporters, '|n'), 1, 'medium')
+		help.args.supporters.args.string = ACH:Description('|cff00FF98Repooc Reforged|r |cffA330C9'..L["Community"]..'|r|n'..table.concat(supporters, '|n'), 1, 'medium')
 	end
 
 	return rrp
@@ -121,12 +121,12 @@ local function configTable()
 	local General = ACH:Group(L["General"], nil, 5, nil, actionSubGroup, actionSubGroup, MasksDisabled)
 	Global.args.general = General
 	General.inline = true
-	General.args.shape = ACH:Select(L["Mask Shape"], L["Choose a button shape. Square buttons use ElvUI's glow settings."], 2, {circle = 'Circle', diamond = 'Diamond', hexagon = 'Hexagon', pentagon = 'Pentagon', pentagon2 = 'Pentagon 2', square = 'Square', octagon = 'Octagon'})
+	General.args.shape = ACH:Select(L["Mask Shape"], L["Choose a button shape. Square buttons use ElvUI's glow settings."], 2, {circle = L["Circle"], diamond = L["Diamond"], hexagon = L["Hexagon"], pentagon = L["Pentagon"], pentagon2 = L["Pentagon 2"], square = L["Square"], octagon = L["Octagon"]})
 
 	local Border = ACH:Group(L["Border & Texture Options"], nil, 10, nil, actionSubGroup, actionSubGroup, MasksDisabled)
 	Global.args.border = Border
 	Border.inline = true
-	Border.args.color = ACH:Color(L["Color"], nil, 1, true)
+	Border.args.color = ACH:Color(L["COLOR"], nil, 1, true)
 	Border.args.style = ACH:Select(L["Style"], nil, 2, GetBorderValues, nil, 225, function() local _, border = ABM:GetValidBorder() return border end)
 	Border.args.rotate = ACH:Range(L["Rotate"], nil, 3, { min = -3.14, max = 3.14, step = 0.01 })
 
@@ -134,7 +134,7 @@ local function configTable()
 	Global.args.shadow = Shadow
 	Shadow.inline = true
 	Shadow.args.enable = ACH:Toggle(L["Enable"], nil, 1)
-	Shadow.args.color = ACH:Color(L["Color"], nil, 2, true, nil, nil, nil, function() return MasksDisabled() or not E.db.abm.global.shadow.enable end)
+	Shadow.args.color = ACH:Color(L["COLOR"], nil, 2, true, nil, nil, nil, function() return MasksDisabled() or not E.db.abm.global.shadow.enable end)
 
 	local Proc = ACH:Group(L["Spell Proc Glow"], nil, 20, nil, actionSubGroup, actionSubGroup, ProcDisabled, function() return E.db.abm.global.general.shape == 'square' end)
 	Global.args.proc = Proc
@@ -143,8 +143,8 @@ local function configTable()
 	Proc.args.pulse = ACH:Toggle(L["Pulse"], nil, 1)
 	Proc.args.spin = ACH:Toggle(L["Spin"], nil, 2)
 	Proc.args.spacer1 = ACH:Spacer(3, 'full')
-	Proc.args.color = ACH:Color(L["Color"], nil, 4, true)
-	Proc.args.style = ACH:Select(L["Style"], nil, 5, {pixel = 'Pixel', solid = 'Solid'})
+	Proc.args.color = ACH:Color(L["COLOR"], nil, 4, true)
+	Proc.args.style = ACH:Select(L["Style"], nil, 5, {pixel = L["Pixel"], solid = L["Solid"]})
 	Proc.args.speed = ACH:Range(L["Rotation Time"], L["Seconds per full rotation. Lower values spin faster."], 6, { min = 0.1, max = 30, softMin = 0.1, softMax = 20, step = 0.1 }, nil, nil, nil, function() return ProcDisabled() or not E.db.abm.global.proc.spin end)
 
 	local Help = ACH:Group(L["Help"], nil, 99, nil, nil, nil, false)
@@ -154,7 +154,7 @@ local function configTable()
 	Help.args.support = Support
 	Support.inline = true
 	Support.args.wago = ACH:Execute(L["Wago Page"], nil, 1, function() E:StaticPopup_Show('ELVUI_EDITBOX', nil, nil, 'https://addons.wago.io/addons/actionbar-masks-elvui-plugin') end, nil, nil, 140)
-	Support.args.curse = ACH:Execute(L["Curseforge Page"], nil, 2, function() E:StaticPopup_Show('ELVUI_EDITBOX', nil, nil, 'https://www.curseforge.com/wow/addons/actionbar-masks-elvui-plugin') end, nil, nil, 140)
+	Support.args.curse = ACH:Execute(L["CurseForge Page"], nil, 2, function() E:StaticPopup_Show('ELVUI_EDITBOX', nil, nil, 'https://www.curseforge.com/wow/addons/actionbar-masks-elvui-plugin') end, nil, nil, 140)
 	Support.args.git = ACH:Execute(L["Ticket Tracker"], nil, 3, function() E:StaticPopup_Show('ELVUI_EDITBOX', nil, nil, 'https://github.com/Repooc/ElvUI_ActionBarMasks/issues') end, nil, nil, 140)
 	Support.args.discord = ACH:Execute(L["Discord"], nil, 4, function() E:StaticPopup_Show('ELVUI_EDITBOX', nil, nil, 'https://discord.com/channels/1162274244487561216/1259294228563890217') end, nil, nil, 140)
 
@@ -168,17 +168,17 @@ local function configTable()
 	Credits.inline = true
 	Credits.args.string = ACH:Description(E:TextGradient(L["ABM_CREDITS"], 0.27,0.72,0.86, 0.51,0.36,0.80, 0.69,0.28,0.94, 0.94,0.28,0.63, 1.00,0.51,0.00, 0.27,0.96,0.43), 1, 'medium')
 
-	local Coding = ACH:Group(L["Textures/Coding"], nil, 6)
+	local Coding = ACH:Group(L["Textures & Code"], nil, 6)
 	Help.args.coding = Coding
 	Coding.inline = true
 	Coding.args.string = ACH:Description(DEVELOPER_STRING, 1, 'medium')
 
-	local Testers = ACH:Group(L["Help Testing Development Versions"], nil, 7)
+	local Testers = ACH:Group(L["Development Testers"], nil, 7)
 	Help.args.testers = Testers
 	Testers.inline = true
 	Testers.args.string = ACH:Description(TESTER_STRING, 1, 'medium')
 
-	local Donators = ACH:Group(L["Donators"], nil, 8)
+	local Donators = ACH:Group(L["Donors"], nil, 8)
 	Help.args.donators = Donators
 	Donators.inline = true
 	Donators.args.string = ACH:Description(DONATOR_STRING, 1, 'medium')

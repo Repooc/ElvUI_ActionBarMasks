@@ -11,8 +11,8 @@
 
 Profile.lua
 Core.lua
+Locales\Load_Locales.xml
 Masks.lua
 Buttons.lua
 Migration.lua
-Locales\Load_Locales.xml
 Options.lua

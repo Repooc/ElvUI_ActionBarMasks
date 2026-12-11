@@ -26,6 +26,12 @@ Enable ElvUI's action bars, open `/ec`, and go to **Repooc Reforged Plugins > Ac
 
 ActionBar Masks targets the official WoW clients supported by ElvUI, including Retail, Classic Era, Burning Crusade Classic, Wrath Titan Reforged, Mists of Pandaria Classic, and Forever. Install an ElvUI build that supports your game client.
 
+### Translations
+
+Each language file in `ElvUI_ActionBarMasks/Locales` lists every plugin-specific string in the same order. To contribute a translation, replace `true` with quoted translated text in your language file. Keep the keys on the left unchanged. Entries set to `true` display the English key; `ABM_CREDITS` includes English fallback text because its key is an identifier.
+
+Existing Russian translations are included. Other untranslated entries are ready for translators. English (`enUS`) also covers `enGB`. Shared ElvUI strings are listed as comments at the bottom of each file and use ElvUI's translations.
+
 ### Support and feedback
 
 Report bugs or suggest improvements on [GitHub](https://github.com/Repooc/ElvUI_ActionBarMasks/issues), or visit the [ActionBar Masks support channel](https://discord.com/channels/1162274244487561216/1259294228563890217) in Repooc Reforged Discord.
